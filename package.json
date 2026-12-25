@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "build:static": "node build-static.mjs"
   },
   "dependencies": {
     "express": "^4.19.2",
