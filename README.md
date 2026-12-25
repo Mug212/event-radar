@@ -1,5 +1,7 @@
 # Global Event Radar
 
+**Live demo:** https://mug212.github.io/Portfolio/demos/event-radar/ (static build: AI briefs and ships need the Node server)
+
 A live 3D globe that shows what's happening around the world right now: earthquakes, wildfires and storms, flights, satellites, ships and breaking news, all on one map. Click a region and it can write you a short AI summary of what's going on there.
 
 ## What's on the globe
