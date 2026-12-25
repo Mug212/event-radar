@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Global Event Radar · Earth</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.124.0/Build/Cesium/Widgets/widgets.css">
+<style>
+html,body{margin:0;height:100%;background:#000;color:#dce8f2;font:13px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+#c{position:absolute;inset:0}
+.panel{position:absolute;left:14px;top:12px;width:300px;max-width:calc(100% - 28px);max-height:calc(100% - 24px);overflow:auto;z-index:5;color:#fff;font-weight:500;text-shadow:0 0 3px #000,0 0 9px rgba(0,0,0,.9),0 1px 2px #000;scrollbar-width:none}.panel::-webkit-scrollbar{display:none}.panel.c{width:auto}.panel.c #pbody{display:none}.panel.c #fold svg{transform:rotate(-90deg)}
+h1{font-size:14px;margin:0 0 8px;letter-spacing:.14em;text-transform:uppercase}h1 span{color:#3da5ff}
+.row{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+button.b{flex:none;background:none;border:0;border-bottom:2px solid transparent;color:#fff;padding:3px 1px;margin-right:12px;font:inherit;font-size:12px;cursor:pointer;text-shadow:inherit}
+button.b.on{border-bottom-color:#5db4ff;color:#8fd0ff}
+label{display:flex;align-items:center;gap:6px;font-size:12px;margin-right:10px}
+.cnt{color:#c3d3e2;font:11px ui-monospace,Menlo,monospace;margin-bottom:8px}
+#detail{padding:9px 0}
+#detail h2{font-size:14px;margin:2px 0}.m{font-size:12px;color:#c3d3e2}
+.tag{font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+button.ai,button.t{margin-top:6px;border:0;background:none;color:#8fd0ff;text-decoration:underline;padding:0;font:inherit;font-size:12px;cursor:pointer;text-shadow:inherit}
+#brief{margin-top:6px;white-space:pre-wrap}
+.ev{display:flex;gap:8px;padding:7px 4px;border-top:1px solid rgba(255,255,255,.3);cursor:pointer}
+.ev i{flex:none;width:9px;height:9px;border-radius:50%;margin-top:5px}
+.ev b{display:block;font-size:12px}.ev small{color:#c3d3e2}
+.cesium-widget-credits{opacity:.6}
+#sb{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:min(480px,calc(100% - 700px));min-width:280px;z-index:6;text-shadow:0 1px 3px #000}
+#sb .box{display:flex;align-items:center;gap:8px;padding:0 8px 0 14px;height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.38);background:rgba(255,255,255,.08);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#sb svg{width:18px;height:18px;flex:none;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#q{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:inherit;font-size:14px;text-shadow:inherit}#q::placeholder{color:rgba(255,255,255,.75)}
+#mic{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.14);cursor:pointer;display:grid;place-items:center}
+#mic.on{background:#e5383b;animation:pl 1s infinite}@keyframes pl{50%{box-shadow:0 0 0 7px rgba(229,56,59,.3)}}
+#sr{position:absolute;top:calc(100% + 6px);left:0;right:0;max-height:50vh;overflow:auto;border-radius:14px;background:rgba(0,0,0,.4);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#sr:empty{display:none}.hit{display:flex;gap:10px;align-items:center;padding:9px 14px;border-top:1px solid rgba(255,255,255,.18);cursor:pointer}.hit:first-child{border-top:0}.hit:hover{background:rgba(255,255,255,.14)}
+.hit .ty{flex:none;width:64px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#8fd0ff}.hit b{display:block;font-size:13px}.hit small{color:#c3d3e2}.sm{padding:10px 14px;color:#dbe7f2;font-size:12px}
+@media(max-width:900px){#sb{left:auto;right:14px;transform:none;width:min(300px,calc(100% - 90px))}}
+@media(max-width:700px){#sb{top:auto;bottom:14px;left:14px;right:80px;width:auto}#sr{top:auto;bottom:calc(100% + 6px)}}
+.hd{display:flex;justify-content:space-between;align-items:center;padding-bottom:6px}.hd h1{margin:0}
+#fold{background:none;border:0;cursor:pointer;padding:2px}#fold svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s;filter:drop-shadow(0 1px 2px #000)}
+.sec{border-top:1px solid rgba(255,255,255,.35);padding:9px 0}.lab{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#bcd0e2;margin-bottom:5px}
+input[type=checkbox]{accent-color:#3da5ff}
+.zoom{position:absolute;right:14px;bottom:80px;display:flex;flex-direction:column;gap:10px;z-index:5}
+.zoom button{width:46px;height:46px;border-radius:15px;border:1px solid rgba(255,255,255,.28);background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.05));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);cursor:pointer;display:grid;place-items:center;box-shadow:0 4px 16px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .12s,background .12s}
+.zoom button:hover{background:rgba(255,255,255,.28)}.zoom button:active{transform:scale(.92)}
+.zoom svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+</style>
+</head>
+<body>
+<div id="c"></div>
+<div class="panel" id="panel">
+<div class="hd"><h1>Global Event <span>Radar</span></h1><button id="fold" title="Fold / unfold dashboard" aria-label="Fold dashboard"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>
+<div id="pbody">
+<div class="sec"><div class="lab">Map</div><div class="row" id="modes"></div></div>
+<div class="sec"><div class="lab">Layers</div>
+<div class="row"><label><input type="checkbox" id="lE" checked>Events</label><label><input type="checkbox" id="lF" checked>Flights</label><label><input type="checkbox" id="lS" checked>Satellites</label><label><input type="checkbox" id="lSh" checked>Ships</label></div>
+<div class="row"><label><input type="checkbox" id="lL" checked>Labels</label><label><input type="checkbox" id="lR">Rain radar</label><label><input type="checkbox" id="lC">Clouds</label><label><input type="checkbox" id="lD">Day/night</label></div>
+<div class="row" id="scats"></div></div>
+<div class="sec"><div class="cnt" id="cnt">loading…</div><button class="t" id="tr">▶ Auto tour of top events</button> · <button class="t" id="iss">◎ Locate ISS</button><div style="margin-top:6px"><button class="t" id="vo">🎤 Voice command</button> <span class="m" id="vt"></span></div></div>
+<div class="sec" id="detail"><div class="m">Click a beacon, plane or satellite.</div></div>
+<div class="sec" id="list"></div>
+<div class="sec m">Trackpad: two fingers to rotate (any direction), pinch to zoom. <label><input type="checkbox" id="inv">Invert direction</label></div>
+</div></div>
+<div id="sb"><div class="box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="text" placeholder="Search city, country, flight, ship, satellite…  ( / )" autocomplete="off" spellcheck="false"><button id="mic" title="Voice search" aria-label="Voice search"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button></div><div id="sr"></div></div>
+<div class="zoom">
+<button id="zi" title="Zoom in (+)" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<button id="zo" title="Zoom out (-)" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+<button id="zt" title="Top-down, north up" aria-label="Top-down view"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+<button id="zh" title="Reset to whole Earth" aria-label="Reset view"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></button>
+</div>
+<script>window.CESIUM_BASE_URL='https://cdn.jsdelivr.net/npm/cesium@1.124.0/Build/Cesium/';</script>
+<script src="https://cdn.jsdelivr.net/npm/cesium@1.124.0/Build/Cesium/Cesium.js"></script>
+<script src="static-api.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/dist/satellite.min.js"></script>
+<script>
+const toast=m=>{let t=document.getElementById('err');if(!t){t=document.createElement('div');t.id='err';t.style.cssText='position:absolute;left:12px;bottom:12px;max-width:min(560px,calc(100% - 90px));background:rgba(120,20,20,.88);color:#fff;padding:8px 12px;border-radius:10px;font:12px ui-monospace,monospace;z-index:9;white-space:pre-wrap';document.body.appendChild(t)}t.textContent='Error: '+m};
+addEventListener('error',e=>toast(e.message));addEventListener('unhandledrejection',e=>toast((e.reason&&e.reason.message)||e.reason));
+const CATS={conflict:['Conflict','#ff5c5c'],disaster:['Disaster','#ffb020'],cyber:['Cyber','#4cc9f0'],politics:['Politics','#b388ff']};
+let EV=[
+{id:'s1',t:'conflict',lat:48.5,lon:35,sev:5,title:'Escalation along contact line',place:'Eastern Ukraine',mins:34,src:'sample',sum:'Reports of intensified shelling and drone activity.'},
+{id:'s2',t:'conflict',lat:15.5,lon:32.5,sev:5,title:'Fighting displaces thousands',place:'Khartoum region, Sudan',mins:190,src:'sample',sum:'Aid groups report new displacement and limited access.'},
+{id:'s3',t:'conflict',lat:31.5,lon:34.5,sev:4,title:'Ceasefire talks stall',place:'Gaza and Israel',mins:660,src:'sample',sum:'Mediators report no breakthrough.'},
+{id:'s4',t:'cyber',lat:51.5,lon:-0.1,sev:3,title:'Ransomware hits logistics firms',place:'United Kingdom',mins:60,src:'sample',sum:'Freight operators report outages linked to a compromised VPN appliance.'},
+{id:'s5',t:'cyber',lat:1.35,lon:103.8,sev:4,title:'Port systems disruption',place:'Singapore',mins:540,src:'sample',sum:'Scheduling software outage delays container handling.'},
+{id:'s6',t:'politics',lat:50.8,lon:4.4,sev:2,title:'Emergency summit called',place:'Brussels, Belgium',mins:180,src:'sample',sum:'Leaders meet on energy policy and sanctions.'},
+{id:'s7',t:'politics',lat:28.6,lon:77.2,sev:3,title:'Major trade talks resume',place:'New Delhi, India',mins:480,src:'sample',sum:'Delegations negotiate tariffs on technology and farm goods.'},
+{id:'s8',t:'disaster',lat:36,lon:139,sev:4,title:'Strong offshore earthquake',place:'Honshu, Japan',mins:12,src:'sample',sum:'Magnitude 6.4 quake off the coast. Minor tsunami advisory.'}
+];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const C=Cesium,G='https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/',day=new Date(Date.now()-864e5).toISOString().slice(0,10);
+const prov=(u,m)=>new C.UrlTemplateImageryProvider({url:u,maximumLevel:m,credit:'NASA GIBS / EOSDIS'});
+const BASE={
+ hd:()=>[prov(G+'BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg',8),new C.UrlTemplateImageryProvider({url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',maximumLevel:18,credit:'Imagery © Esri, Maxar, Earthstar Geographics'})],
+ terrain:()=>[prov(G+'BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg',8)],
+ sat:()=>[prov(G+'BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg',8),prov(G+`VIIRS_SNPP_CorrectedReflectance_TrueColor/default/${day}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`,9)],
+ night:()=>[prov(G+'VIIRS_Black_Marble/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png',8)]};
+const viewer=new C.Viewer('c',{baseLayer:false,baseLayerPicker:false,geocoder:false,timeline:false,animation:false,homeButton:false,sceneModePicker:false,navigationHelpButton:false,fullscreenButton:false,infoBox:false,selectionIndicator:false});
+const sc=viewer.scene;sc.globe.baseColor=C.Color.fromCssColorString('#0b2a4a');sc.renderError.addEventListener((_s,e)=>toast('Render: '+(e&&e.message||e)));sc.globe.showGroundAtmosphere=true;sc.highDynamicRange=false;viewer.resolutionScale=window.devicePixelRatio||1;sc.globe.maximumScreenSpaceError=1;sc.globe.preloadSiblings=true;sc.screenSpaceCameraController.minimumZoomDistance=120;
+let baseL=[];const OV={};
+function setMode(m){baseL.forEach(l=>viewer.imageryLayers.remove(l));baseL=BASE[m]().map((p,i)=>{const l=new C.ImageryLayer(p,{maximumAnisotropy:16});viewer.imageryLayers.add(l,i);return l});
+document.querySelectorAll('#modes .b').forEach(b=>b.classList.toggle('on',b.dataset.m===m))}
+document.getElementById('modes').innerHTML=[['hd','Satellite HD'],['sat','Daily + day/night'],['terrain','Terrain'],['night','Night lights']].map(([k,n])=>`<button class="b" data-m="${k}">${n}</button>`).join('');
+document.querySelectorAll('#modes .b').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+setMode('hd');
+OV.labels=new C.ImageryLayer(new C.UrlTemplateImageryProvider({url:'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',maximumLevel:13,credit:'Labels © Esri'}));
+viewer.imageryLayers.add(OV.labels);
+async function loadRV(){try{const j=await (await fetch('https://api.rainviewer.com/public/weather-maps.json')).json(),h=j.host;
+const mk2=(path,tail,a)=>new C.ImageryLayer(new C.UrlTemplateImageryProvider({url:`${h}${path}/256/{z}/{x}/{y}/${tail}.png`,maximumLevel:6,credit:'RainViewer'}),{alpha:a,show:false});
+OV.radar=mk2(j.radar.past.at(-1).path,'2/1_1',.75);OV.cloud=mk2(j.satellite.infrared.at(-1).path,'0/0_0',.55);
+viewer.imageryLayers.add(OV.cloud);viewer.imageryLayers.add(OV.radar);viewer.imageryLayers.raiseToTop(OV.labels);
+document.getElementById('lR').checked&&(OV.radar.show=true);document.getElementById('lC').checked&&(OV.cloud.show=true)}catch{}}
+loadRV();
+viewer.camera.setView({destination:C.Cartesian3.fromDegrees(50,22,2.4e7)});
+const mk=()=>sc.primitives.add(new C.PointPrimitiveCollection());
+const mkB=()=>sc.primitives.add(new C.BillboardCollection({scene:sc}));
+const evP=mk(),flP=mkB(),saP=mkB(),shP=mkB();
+function icon(draw){const c=document.createElement('canvas');c.width=c.height=64;draw(c.getContext('2d'));return c}
+const PLANE=icon(x=>{const p=new Path2D('M32 2 L38 22 L62 36 L62 42 L38 36 L36 54 L44 60 L44 64 L32 61 L20 64 L20 60 L28 54 L26 36 L2 42 L2 36 L26 22 Z');x.fillStyle='#fff';x.fill(p);x.lineWidth=3;x.strokeStyle='rgba(0,20,40,.9)';x.stroke(p)}).toDataURL();
+const SAT=icon(x=>{x.fillStyle='#fff';x.strokeStyle='rgba(0,20,40,.9)';x.lineWidth=3;[[2,24,20,16],[42,24,20,16],[24,20,16,24]].forEach(r=>{x.fillRect(...r);x.strokeRect(...r)})}).toDataURL();
+let sats=[],nF=0,nS=0;
+const cnt=()=>document.getElementById('cnt').textContent=`${EV.length} events · ${nF} flights · ${sats.length} satellites · ${nS} ships`;
+function drawEvents(){evP.removeAll();EV.forEach(e=>evP.add({position:C.Cartesian3.fromDegrees(e.lon,e.lat,2000),pixelSize:9+e.sev*2,color:C.Color.fromCssColorString(CATS[e.t][1]),outlineColor:C.Color.WHITE.withAlpha(.7),outlineWidth:2,id:{kind:'event',...e}}));
+document.getElementById('list').innerHTML=[...EV].sort((a,b)=>b.sev-a.sev).slice(0,10).map(e=>`<div class="ev" data-id="${esc(e.id)}"><i style="background:${CATS[e.t][1]}"></i><div><b>${esc(e.title)}</b><small>${esc(e.place)} · severity ${e.sev}/5</small></div></div>`).join('');
+document.querySelectorAll('.ev').forEach(r=>r.onclick=()=>{for(let i=0;i<evP.length;i++){const p=evP.get(i);if(p.id.id==r.dataset.id){show(p);break}}});cnt()}
+sc.preRender.addEventListener(()=>{const t=performance.now()/350;for(let i=0;i<evP.length;i++){const p=evP.get(i);p.pixelSize=9+p.id.sev*2+2.5*Math.sin(t+i)}});
+async function loadFlights(){try{const r=await fetch('/api/flights');const d=await r.json();flP.removeAll();d.forEach(f=>flP.add({position:C.Cartesian3.fromDegrees(f.lon,f.lat,f.alt),image:PLANE,width:26,height:26,rotation:-C.Math.toRadians(f.hdg),alignedAxis:C.Cartesian3.UNIT_Z,color:C.Color.fromCssColorString('#ffd23f'),scaleByDistance:new C.NearFarScalar(2e5,1,2.5e7,.4),id:{kind:'flight',...f}}));nF=d.length;cnt()}catch{}}
+const SC={stations:['#ffe45c','Stations'],bright:['#7dffb2','Bright'],gps:['#ff9f43','GPS'],weather:['#54a0ff','Weather']};
+async function loadSats(){try{const G=await (await fetch('/api/tle')).json(),seen=new Set();
+for(const [k,txt] of Object.entries(G)){const L=txt.split('\n').map(s=>s.trim()).filter(Boolean);
+for(let i=0;i+2<L.length;i+=3){if(!L[i+1].startsWith('1 ')||seen.has(L[i]))continue;seen.add(L[i]);const iss=L[i].startsWith('ISS'),rec=satellite.twoline2satrec(L[i+1],L[i+2]);
+const pt=saP.add({position:C.Cartesian3.fromDegrees(0,0,1e6),image:SAT,width:iss?34:20,height:iss?34:20,color:C.Color.fromCssColorString(SC[k][0]),scaleByDistance:new C.NearFarScalar(1e6,1,4e7,.5),id:{kind:'sat',name:L[i],cat:k,rec}});
+sats.push({pt,rec,cat:k,iss})}}cnt();tick()}catch{}}
+const SHIP=icon(x=>{const p=new Path2D('M32 2 L46 26 L46 56 L32 62 L18 56 L18 26 Z');x.fillStyle='#fff';x.fill(p);x.lineWidth=3;x.strokeStyle='rgba(0,20,40,.9)';x.stroke(p)}).toDataURL();
+async function loadShips(){try{const d=await (await fetch('/api/ships')).json();shP.removeAll();
+d.forEach(v=>shP.add({position:C.Cartesian3.fromDegrees(v.lon,v.lat,5),image:SHIP,width:16,height:16,rotation:-C.Math.toRadians(v.cog||0),alignedAxis:C.Cartesian3.UNIT_Z,color:C.Color.fromCssColorString('#4cf2d0'),scaleByDistance:new C.NearFarScalar(2e5,1,2.5e7,.35),id:{kind:'ship',...v}}));nS=d.length;cnt()}catch{}}
+setInterval(loadShips,30000);
+async function loadCfg(){try{const c=await (await fetch('/api/config')).json();if(c.ion){C.Ion.defaultAccessToken=c.ion;sc.setTerrain(C.Terrain.fromWorldTerrain());C.createOsmBuildingsAsync().then(t=>sc.primitives.add(t)).catch(()=>{})}}catch{}}
+const WX={0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Rime fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',71:'Light snow',73:'Snow',75:'Heavy snow',80:'Showers',81:'Showers',82:'Violent showers',95:'Thunderstorm',96:'Thunderstorm, hail',99:'Thunderstorm, hail'};
+async function showWeather(lat,lon){clearOrbit();const d=document.getElementById('detail');d.innerHTML='<div class="m">Loading weather…</div>';
+try{const j=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m`)).json(),c=j.current;
+d.innerHTML=`<div class="tag" style="color:#8fd0ff">Weather here</div><h2>${c.temperature_2m}°C · ${WX[c.weather_code]||'—'}</h2><div class="m">${lat.toFixed(2)}°, ${lon.toFixed(2)}° · Open-Meteo</div><div>Wind ${c.wind_speed_10m} km/h (${c.wind_direction_10m}°) · Humidity ${c.relative_humidity_2m}% · Rain ${c.precipitation} mm</div>`}catch{d.innerHTML='<div class="m">Weather unavailable.</div>'}}
+const VT={set textContent(v){say(v);document.getElementById('vt').textContent=v}};
+const say=m=>{document.getElementById('sr').innerHTML='<div class="sm">'+esc(m)+'</div>'};
+function voice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=document.getElementById('mic');if(!SR){say('Voice needs Chrome or Edge.');return}
+const r=new SR();r.lang='en-US';r.onstart=()=>{mic.classList.add('on');say('Listening…')};r.onend=()=>mic.classList.remove('on');
+r.onresult=e=>{const t=e.results[0][0].transcript.trim();document.getElementById('q').value=t;runQuery(t)};r.onerror=()=>say('Could not hear that. Try again.');r.start()}
+const CMD=/zoom (in|out)|tour|\biss\b|space station|(show|hide) (flights|ships|satellites|radar|clouds|labels|events)|^(go to|show me|fly to|take me to|find) /;
+function runQuery(t){t=t.trim();if(!t)return;if(CMD.test(t.toLowerCase()))return cmd(t.toLowerCase(),VT);search(t,true)}
+let sTok=0,H=[];
+function render(items){H=items;const sr=document.getElementById('sr');
+sr.innerHTML=items.length?items.map((x,i)=>`<div class="hit" data-i="${i}"><span class="ty">${esc(x.type)}</span><span><b>${esc(x.label)}</b><small>${esc(x.sub||'')}</small></span></div>`).join(''):'<div class="sm">No matches</div>';
+sr.querySelectorAll('.hit').forEach(h=>h.onclick=()=>go(H[h.dataset.i]))}
+function go(x){if(!x)return;document.getElementById('sr').innerHTML='';document.getElementById('q').blur();
+try{if(x.p)show(x.p);else{viewer.camera.flyTo({destination:C.Cartesian3.fromDegrees(x.lon,x.lat,x.h),duration:3});showWeather(x.lat,x.lon)}}catch{}}
+async function search(q,auto){const tok=++sTok;if(q.length<2){document.getElementById('sr').innerHTML='';return}
+const ql=q.toLowerCase(),loc=[];
+const scan=(coll,type,f)=>{for(let i=0;i<coll.length&&loc.length<10;i++){const p=coll.get(i),o=p.id,x=f(o);if(x&&(x.k).toLowerCase().includes(ql))loc.push({type,label:x.l,sub:x.s,p})}};
+scan(evP,'Event',o=>({k:o.title+' '+o.place,l:o.title,s:o.place}));
+scan(flP,'Flight',o=>({k:(o.cs||'')+' '+o.id+' '+o.c,l:o.cs||o.id,s:o.c+' · '+Math.round(o.alt)+' m'}));
+scan(saP,'Satellite',o=>({k:o.name,l:o.name,s:'Orbiting Earth'}));
+scan(shP,'Ship',o=>({k:(o.name||'')+' '+o.mmsi,l:o.name||('MMSI '+o.mmsi),s:'Vessel (AIS)'}));
+render(loc);let places=[];
+try{const j=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&name='+encodeURIComponent(q))).json();
+places=(j.results||[]).map(g=>({type:g.feature_code==='PCLI'?'Country':'Place',label:g.name,sub:[g.admin1,g.country].filter(Boolean).join(', '),lat:g.latitude,lon:g.longitude,h:g.feature_code==='PCLI'?5e6:g.feature_code==='ADM1'?1.5e6:6e4}))}catch{}
+if(tok!==sTok)return;const all=places.concat(loc);
+if(all.length)render(all);else say('No matches for “'+q+'”');
+if(auto){const ex=loc.find(x=>x.label.toLowerCase()===ql);go(ex||places[0]||loc[0])}}
+async function cmd(t,vt){const tg=(id,on)=>{const el=document.getElementById(id);el.checked=on;el.dispatchEvent(new Event('change'))};let m;
+if(/zoom in/.test(t))return zoomBy(1);if(/zoom out/.test(t))return zoomBy(-1);
+if(/tour/.test(t))return document.getElementById('tr').click();
+if(/\biss\b|space station/.test(t))return document.getElementById('iss').click();
+if(m=t.match(/(show|hide) (flights|ships|satellites|radar|clouds|labels|events)/))return tg({flights:'lF',ships:'lSh',satellites:'lS',radar:'lR',clouds:'lC',labels:'lL',events:'lE'}[m[2]],m[1]==='show');
+if(m=t.match(/(?:go to|show me|fly to|take me to|find) (.+)/)){try{const j=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(m[1]))).json(),g=j.results&&j.results[0];
+if(g){viewer.camera.flyTo({destination:C.Cartesian3.fromDegrees(g.longitude,g.latitude,(g.population||0)>5e5?30000:150000),duration:3});vt.textContent='Flying to '+g.name+(g.country?', '+g.country:'')}else vt.textContent='Place not found'}catch{vt.textContent='Lookup failed'}return}
+vt.textContent='Try: go to Tokyo, hide flights, zoom in, tour, ISS'}
+let orbitE=null;const clearOrbit=()=>{if(orbitE){viewer.entities.remove(orbitE);orbitE=null}};
+function orbit(o){clearOrbit();const pos=[],T=Math.min(2*Math.PI/o.rec.no,1500),n=Date.now();
+for(let m=0;m<=120;m++){const d=new Date(n+m*T/120*60000),pv=satellite.propagate(o.rec,d);if(!pv.position)continue;const g=satellite.eciToGeodetic(pv.position,satellite.gstime(d));pos.push(C.Cartesian3.fromRadians(g.longitude,g.latitude,g.height*1000))}
+orbitE=viewer.entities.add({polyline:{positions:pos,width:3,material:new C.PolylineGlowMaterialProperty({glowPower:.25,color:C.Color.fromCssColorString('#8fd0ff')})}})}
+function passes(rec,lat,lon){const obs={latitude:lat*Math.PI/180,longitude:lon*Math.PI/180,height:.1},out=[],t0=Date.now();let cur=null;
+for(let s=0;s<86400;s+=30){const d=new Date(t0+s*1e3),pv=satellite.propagate(rec,d);if(!pv.position)continue;
+const el=satellite.ecfToLookAngles(obs,satellite.eciToEcf(pv.position,satellite.gstime(d))).elevation*180/Math.PI;
+if(el>10){if(!cur)cur={start:d,max:el,end:d};cur.max=Math.max(cur.max,el);cur.end=d}else if(cur){out.push(cur);cur=null;if(out.length>=4)break}}
+if(cur&&out.length<4)out.push(cur);return out}
+function myPasses(o){const out=document.getElementById('pass');out.textContent='Getting your location…';
+navigator.geolocation.getCurrentPosition(p=>{const r=passes(o.rec,p.coords.latitude,p.coords.longitude);
+out.innerHTML=r.length?'<div class="lab" style="margin-top:6px">Next passes above 10°</div>'+r.map(x=>`${x.start.toLocaleString([],{weekday:'short',hour:'2-digit',minute:'2-digit'})} · peak ${x.max.toFixed(0)}° · ${Math.max(1,Math.round((x.end-x.start)/60000))} min`).join('<br>'):'No passes above 10° in the next 24 h.'},
+()=>{out.textContent='Location blocked. Allow it in the browser to see passes over you.'})}
+async function loadNews(tries=0){try{const d=await (await fetch('/api/news')).json();
+if(d.length){EV=EV.filter(e=>e.src!=='sample').concat(d);drawEvents();setTimeout(()=>loadNews(0),15*60e3);return}}catch{}
+if(tries<8)setTimeout(()=>loadNews(tries+1),15000)}
+function tick(){const n=new Date(),g=satellite.gstime(n);sats.forEach(s=>{const pv=satellite.propagate(s.rec,n);if(!pv.position)return;const d=satellite.eciToGeodetic(pv.position,g);s.pt.position=C.Cartesian3.fromRadians(d.longitude,d.latitude,d.height*1000)})}
+setInterval(tick,1500);setInterval(loadFlights,90000);
+function show(p){const o=p.id,cg=C.Cartographic.fromCartesian(p.position);let title,place,sev=1,sum,col='#3da5ff',tag,dist=2e6;
+if(o.kind==='event'){title=o.title;place=o.place;sev=o.sev;sum=o.sum;col=CATS[o.t][1];tag=CATS[o.t][0]+' · severity '+o.sev+'/5';dist=1.5e6}
+else if(o.kind==='flight'){title=o.cs||o.id;place=o.c;sum=`Altitude ${Math.round(o.alt)} m, speed ${Math.round(o.v*3.6)} km/h, heading ${o.hdg}°.`;tag='Aircraft';dist=4e5}
+else if(o.kind==='ship'){title=o.name||('MMSI '+o.mmsi);place='Vessel (AIS)';sum=`Speed ${(o.sog||0).toFixed(1)} kn, course ${Math.round(o.cog||0)}°. MMSI ${o.mmsi}.`;tag='Ship';dist=3e5}
+else{title=o.name;place='Low Earth orbit';sum=`Altitude ${Math.round(cg.height/1000)} km above ${C.Math.toDegrees(cg.latitude).toFixed(1)}°, ${C.Math.toDegrees(cg.longitude).toFixed(1)}°.`;tag='Satellite';dist=6e6}
+const d=document.getElementById('detail');
+d.innerHTML=`<div class="tag" style="color:${col}">${esc(tag)}</div><h2>${esc(title)}</h2><div class="m">${esc(place)}</div><div>${esc(sum)}</div><button class="ai">AI brief</button>${o.kind==='sat'?' · <button class="t" id="ps">Passes over me</button>':''}<div id="brief"></div><div id="pass"></div>`;
+if(o.kind==='sat'){orbit(o);d.querySelector('#ps').onclick=()=>myPasses(o)}else clearOrbit();
+d.querySelector('.ai').onclick=async()=>{const b=document.getElementById('brief');b.textContent='Analyzing…';
+try{const r=await fetch('/api/brief',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({title,place,sev,sum})});if(!r.ok)throw 0;b.textContent=(await r.json()).text}
+catch{b.textContent=`Offline brief: ${title} (${place}). ${sum} Set ANTHROPIC_API_KEY on the server for full AI briefs.`}};
+viewer.camera.flyToBoundingSphere(new C.BoundingSphere(p.position,1),{duration:2,offset:new C.HeadingPitchRange(0,-1.2,dist)})}
+new C.ScreenSpaceEventHandler(sc.canvas).setInputAction(c=>{const p=sc.pick(c.position);if(p&&p.id&&p.id.kind)show(p.primitive);else{const w=viewer.camera.pickEllipsoid(c.position,sc.globe.ellipsoid);if(w){const g=C.Cartographic.fromCartesian(w);showWeather(C.Math.toDegrees(g.latitude),C.Math.toDegrees(g.longitude))}}},C.ScreenSpaceEventType.LEFT_CLICK);
+[['lE',evP],['lF',flP],['lS',saP],['lSh',shP]].forEach(([id,c])=>document.getElementById(id).onchange=e=>c.show=e.target.checked);
+function zoomBy(dir){const cam=viewer.camera,h=cam.positionCartographic.height;
+const inAmt=Math.min(h*.45,Math.max(0,h-150)),outAmt=h>4e7?0:h*.6;let n=0;
+const step=()=>{if(n++>=14)return;dir>0?cam.zoomIn(inAmt/14):cam.zoomOut(outAmt/14);requestAnimationFrame(step)};step()}
+const $=id=>document.getElementById(id);
+$('zi').onclick=()=>zoomBy(1);$('zo').onclick=()=>zoomBy(-1);
+$('zt').onclick=()=>viewer.camera.flyTo({destination:viewer.camera.position,orientation:{heading:0,pitch:-C.Math.PI_OVER_TWO,roll:0},duration:1.2});
+$('zh').onclick=()=>viewer.camera.flyTo({destination:C.Cartesian3.fromDegrees(50,22,2.4e7),orientation:{heading:0,pitch:-C.Math.PI_OVER_TWO,roll:0},duration:2});
+$('scats').innerHTML='<span class="m">Satellites:</span>'+Object.entries(SC).map(([k,[c,n]])=>`<label><input type="checkbox" data-k="${k}" checked><span style="color:${c}">${n}</span></label>`).join('');
+$('scats').querySelectorAll('input').forEach(i=>i.onchange=()=>sats.forEach(x=>{if(x.cat===i.dataset.k)x.pt.show=i.checked}));
+$('iss').onclick=()=>{const x=sats.find(v=>v.iss);if(x)show(x.pt)};
+$('vo').onclick=voice;$('mic').onclick=voice;
+let sT;$('q').addEventListener('input',()=>{clearTimeout(sT);sT=setTimeout(()=>search($('q').value.trim()),280)});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter')runQuery($('q').value);if(e.key==='Escape'){$('sr').innerHTML='';$('q').blur()}});
+document.addEventListener('click',e=>{if(!$('sb').contains(e.target))$('sr').innerHTML=''});
+$('fold').onclick=()=>$('panel').classList.toggle('c');if(innerWidth<700)$('panel').classList.add('c');
+$('lL').onchange=e=>OV.labels.show=e.target.checked;
+$('lR').onchange=e=>{if(OV.radar)OV.radar.show=e.target.checked};
+$('lC').onchange=e=>{if(OV.cloud)OV.cloud.show=e.target.checked};
+$('lD').onchange=e=>sc.globe.enableLighting=e.target.checked;
+let tourT=null;
+$('tr').onclick=()=>{if(tourT){clearInterval(tourT);tourT=null;$('tr').textContent='▶ Auto tour of top events';return}
+$('tr').textContent='■ Stop tour';let i=0;const go=()=>{const a=[];for(let k=0;k<evP.length;k++)a.push(evP.get(k));a.sort((x,y)=>y.id.sev-x.id.sev);if(a.length)show(a[i++%a.length])};go();tourT=setInterval(go,9000)};
+sc.screenSpaceCameraController.zoomEventTypes=[C.CameraEventType.RIGHT_DRAG,C.CameraEventType.PINCH];
+sc.canvas.addEventListener('wheel',e=>{e.preventDefault();const cam=viewer.camera,h=cam.positionCartographic.height;
+const pad=!e.ctrlKey&&(e.deltaX!==0||(e.deltaMode===0&&Math.abs(e.deltaY)<40)||!Number.isInteger(e.deltaY));
+if(pad){const sg=$('inv').checked?-1:1,f=Math.max(Math.min(1,h/1.5e7),2e-4)*.003*sg;cam.rotateRight(e.deltaX*f);cam.rotateDown(e.deltaY*f)}
+else{const z=h*(e.ctrlKey?.01:.0015)*e.deltaY;z>0?cam.zoomOut(h>4e7?0:z):cam.zoomIn(Math.min(-z,Math.max(0,h-150)))}},{passive:false});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='/'){e.preventDefault();$('q').focus();return}if(e.key==='+'||e.key==='=')zoomBy(1);if(e.key==='-'||e.key==='_')zoomBy(-1)});
+(async()=>{try{const r=await fetch('/api/events');const d=await r.json();if(d.length)EV=d.concat(EV.filter(e=>e.t!=='disaster'))}catch{}drawEvents();loadFlights();loadSats();loadNews();loadShips();loadCfg()})();
+</script>
+</body>
+</html>
